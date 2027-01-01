@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CONSISTENCY//10 — Prop Firm Tracker · Beat the 15% Rule in 10 Days</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <!-- HEADER -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">C<span>//</span>10</div>
+      <div>
+        <div class="brand-name">CONSISTENCY<span>//</span>10</div>
+        <div class="brand-sub">Prop Firm Consistency Tracker</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span id="verdictPill" class="pill pill-neutral">NOT STARTED</span>
+      <button class="btn btn-ghost" id="demoPassBtn">▶ Passing Demo</button>
+      <button class="btn btn-ghost" id="demoFailBtn">▶ Failing Demo</button>
+      <button class="btn btn-ghost" id="exportBtn">Export CSV</button>
+      <button class="btn btn-ghost danger" id="resetBtn">Reset</button>
+      <button class="btn btn-primary" id="settingsToggle">⚙ Settings</button>
+    </div>
+  </header>
+
+  <!-- HERO / RULE EXPLAINER -->
+  <section class="hero card">
+    <div class="hero-left">
+      <div class="eyebrow">THE CHALLENGE</div>
+      <h1>Beat the <em>15% Consistency Rule</em><br>in <em>10 Trading Days</em></h1>
+      <p class="hero-desc">Most prop firms reject you if one great day carries your whole profit. The rule: <strong>your best day must be ≤ 15% of your total profit.</strong> Front-load a $6k day on a $10k target and you fail — even if you're profitable. Spread profit evenly and you pass.</p>
+      <div class="formula">
+        <span class="formula-label">CONSISTENCY SCORE</span>
+        <span class="formula-eq">Best Day Profit ÷ Total Profit × 100</span>
+        <span class="formula-pass">must be ≤ <strong id="formulaThreshold">15%</strong></span>
+      </div>
+      <div class="hero-insight" id="heroInsight">Add your first trade below to see your live consistency score, pace, and exactly how much you can make today without breaking the rule.</div>
+    </div>
+    <div class="hero-right">
+      <div class="hero-stat">
+        <span class="hs-label">Ideal even spread</span>
+        <span class="hs-value" id="idealDaily">$1,000<span>/day</span></span>
+        <span class="hs-note">Profit target ÷ 10 days = <span id="idealConsistency">10%</span> consistency ✓</span>
+      </div>
+      <div class="hero-stat">
+        <span class="hs-label">Max allowed on any 1 day</span>
+        <span class="hs-value" id="maxAllowedDay">$0</span>
+        <span class="hs-note">15% of your total profit so far</span>
+      </div>
+      <div class="hero-stat">
+        <span class="hs-label">Dilution needed to fix a blown day</span>
+        <span class="hs-value" id="dilutionNeeded">$0</span>
+        <span class="hs-note">Extra profit on <em>other</em> days to pull best day back to 15%</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- SETTINGS DRAWER -->
+  <section class="card settings" id="settingsPanel" hidden>
+    <div class="card-head"><h2>⚙ Challenge Settings</h2><span class="muted">Saved automatically</span></div>
+    <div class="settings-grid">
+      <label>Starting balance ($)<input type="number" id="setBalance" step="1000" min="1000"></label>
+      <label>Profit target (%)<input type="number" id="setTarget" step="0.5" min="1" max="50"></label>
+      <label>Consistency rule (%)<input type="number" id="setConsistency" step="1" min="5" max="50"></label>
+      <label>Max trading days<input type="number" id="setDays" step="1" min="1" max="60"></label>
+      <label>Max daily loss (%)<input type="number" id="setDailyLoss" step="0.5" min="0.5" max="20"></label>
+      <label>Max drawdown (%)<input type="number" id="setDrawdown" step="0.5" min="1" max="30"></label>
+    </div>
+    <p class="muted small">Defaults match a typical $100k prop challenge: 10% profit target, 15% consistency, 10 days, 5% max daily loss, 10% max drawdown. Change to match your firm.</p>
+  </section>
+
+  <!-- KPI ROW -->
+  <section class="kpis">
+    <div class="card kpi">
+      <div class="kpi-label">TOTAL P&amp;L</div>
+      <div class="kpi-value" id="kpiPnl">$0</div>
+      <div class="kpi-sub" id="kpiEquity">Equity $100,000</div>
+      <div class="bar"><div class="bar-fill" id="targetBar" style="width:0%"></div></div>
+      <div class="kpi-foot"><span id="kpiTargetPct">0% of target</span><span id="kpiTargetAmt">Target $10,000</span></div>
+    </div>
+    <div class="card kpi">
+      <div class="kpi-label">TRADING DAYS</div>
+      <div class="kpi-value"><span id="kpiDays">0</span><span class="dim"> / <span id="kpiDaysMax">10</span></span></div>
+      <div class="kpi-sub" id="kpiDaysLeft">10 days left</div>
+      <div class="bar"><div class="bar-fill amber" id="daysBar" style="width:0%"></div></div>
+      <div class="kpi-foot"><span id="kpiRequiredAvg">Need $1,000/day</span><span id="kpiRemaining">$10,000 left</span></div>
+    </div>
+    <div class="card kpi highlight">
+      <div class="kpi-label">CONSISTENCY SCORE <span class="tag">BEST DAY ÷ TOTAL</span></div>
+      <div class="kpi-value" id="kpiConsistency">—</div>
+      <div class="kpi-sub" id="kpiBestDay">Best day: —</div>
+      <div class="gauge-track">
+        <div class="gauge-fill" id="gaugeFill" style="width:0%"></div>
+        <div class="gauge-marker" id="gaugeMarker" style="left:15%"></div>
+      </div>
+      <div class="kpi-foot"><span>0%</span><span class="marker-label">▼ 15% limit</span><span>40%+</span></div>
+    </div>
+    <div class="card kpi">
+      <div class="kpi-label">WIN RATE · PROFIT FACTOR</div>
+      <div class="kpi-value"><span id="kpiWinRate">—</span> <span class="dim small" id="kpiPF"></span></div>
+      <div class="kpi-sub" id="kpiTrades">0 trades · 0 wins</div>
+      <div class="kpi-sub mono" id="kpiAvg">Avg win — · Avg loss —</div>
+      <div class="kpi-foot"><span id="kpiExpectancy">Expectancy —</span></div>
+    </div>
+    <div class="card kpi verdict-card" id="verdictCard">
+      <div class="kpi-label">VERDICT</div>
+      <div class="verdict" id="verdictText">NOT STARTED</div>
+      <div class="kpi-sub" id="verdictSub">Log a trade to begin the 10-day clock.</div>
+      <div class="verdict-dots" id="verdictDots"></div>
+    </div>
+  </section>
+
+  <!-- CHARTS ROW -->
+  <section class="grid-2">
+    <div class="card">
+      <div class="card-head">
+        <h2>Daily P&amp;L <span class="muted">— every bar must stay under the 15% cap</span></h2>
+        <div class="legend"><span class="lg green"></span>Profit <span class="lg red"></span>Loss <span class="lg line"></span>15% cap <span class="lg line2"></span>Ideal pace</div>
+      </div>
+      <div id="barChart" class="chart"></div>
+      <div class="chart-note" id="barChartNote">No days logged yet. The green dashed line is your ideal even-spread pace; the amber line is the maximum any single day may make at your current total.</div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Cumulative Equity</h2><span class="muted" id="equityNote">vs profit target</span></div>
+      <div id="equityChart" class="chart"></div>
+      <div class="chart-note" id="equityNote2">A smooth, steady climb beats a vertical spike then flatline — spikes are what break consistency.</div>
+    </div>
+  </section>
+
+  <!-- PACE + WHAT-IF ROW -->
+  <section class="grid-2">
+    <div class="card">
+      <div class="card-head"><h2>🗓 10-Day Pace Plan</h2><span class="muted">what you must do from here</span></div>
+      <div class="pace-grid" id="paceGrid"></div>
+      <div class="pace-plan" id="pacePlan"></div>
+    </div>
+    <div class="card whatif">
+      <div class="card-head"><h2>🔮 What-If Simulator</h2><span class="muted">test a day before you trade it</span></div>
+      <p class="muted small">Slide to preview tomorrow's P&amp;L. See instantly if it breaks the 15% rule — <strong>before</strong> you take the trade.</p>
+      <div class="whatif-controls">
+        <input type="range" id="whatifRange" min="-5000" max="10000" step="100" value="1500">
+        <div class="whatif-value"><span id="whatifAmt">+$1,500</span><span class="muted">hypothetical day</span></div>
+      </div>
+      <div class="whatif-results" id="whatifResults"></div>
+      <div class="safe-zone" id="safeZone"></div>
+    </div>
+  </section>
+
+  <!-- DAILY BREAKDOWN -->
+  <section class="card">
+    <div class="card-head"><h2>Daily Breakdown</h2><span class="muted">each day's share of total profit — any day over 15% fails the rule</span></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Day</th><th>Date</th><th>Trades</th><th>W / L</th><th>Win %</th><th>Daily P&amp;L</th><th>Share of total</th><th>Consistency check</th><th></th></tr></thead>
+        <tbody id="dailyBody"><tr><td colspan="9" class="empty">No trading days yet — add a trade below.</td></tr></tbody>
+        <tfoot id="dailyFoot"></tfoot>
+      </table>
+    </div>
+  </section>
+
+  <!-- ADD TRADE + TRADE LOG + RISK -->
+  <section class="grid-3">
+    <div class="card">
+      <div class="card-head"><h2>＋ Log a Trade</h2></div>
+      <form id="tradeForm" class="trade-form">
+        <div class="form-row">
+          <label>Date<input type="date" id="fDate" required></label>
+          <label>Symbol
+            <select id="fSymbol">
+              <option>EURUSD</option><option>GBPUSD</option><option>XAUUSD</option><option>US30</option><option>NAS100</option><option>BTCUSD</option><option>ETHUSD</option><option>GBPJPY</option><option>USDJPY</option><option>USOIL</option><option>Other</option>
+            </select>
+          </label>
+        </div>
+        <div class="form-row">
+          <label>Direction
+            <select id="fDir"><option value="long">Long ▲</option><option value="short">Short ▼</option></select>
+          </label>
+          <label>Lots / Size<input type="number" id="fLots" step="0.01" min="0.01" value="1"></label>
+        </div>
+        <div class="form-row">
+          <label>Entry<input type="number" id="fEntry" step="any" placeholder="1.0850"></label>
+          <label>Exit<input type="number" id="fExit" step="any" placeholder="1.0920"></label>
+        </div>
+        <div class="form-row">
+          <label>P&amp;L ($)<input type="number" id="fPnl" step="any" placeholder="Auto or type manually" required></label>
+          <label>Notes<input type="text" id="fNotes" placeholder="Setup, e.g. London open"></label>
+        </div>
+        <p class="muted small" id="autoPnlHint">Tip: enter Entry + Exit and P&amp;L auto-fills (approx. contract size). Or just type P&amp;L directly.</p>
+        <button type="submit" class="btn btn-primary btn-block">Add Trade →</button>
+      </form>
+      <div class="risk-box" id="riskBox"></div>
+    </div>
+
+    <div class="card span-2">
+      <div class="card-head"><h2>Trade Log</h2><span class="muted" id="tradeCount"></span></div>
+      <div class="table-wrap tall">
+        <table>
+          <thead><tr><th>#</th><th>Date</th><th>Symbol</th><th>Dir</th><th>Lots</th><th>Entry → Exit</th><th>P&amp;L</th><th>Notes</th><th></th></tr></thead>
+          <tbody id="tradeBody"><tr><td colspan="9" class="empty">No trades yet.</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <p><strong>How to beat it:</strong> Aim for the same profit every day (≈ target ÷ 10). Cap any single day at 15% of your running total. If one day already blew the cap, don't chase — add steady profit on the remaining days to <em>dilute</em> it back under 15% before day 10. Data is stored only in your browser (localStorage).</p>
+    <p class="muted small">For education &amp; challenge planning — not financial advice. Always check your firm's exact consistency definition (some firms use 20%, or exclude losing days).</p>
+  </footer>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
